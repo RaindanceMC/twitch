@@ -224,7 +224,7 @@ public final class Announcer {
     /** What a test says: a made-up stream, to see the banner. */
     public StreamInfo sample() {
         return new StreamInfo("test", settings.get().channelClean().isEmpty() ? "Streamer"
-                : settings.get().channelClean(), "Building the castle — come hang out", "Minecraft",
+                : settings.get().channelClean(), "Building the castle", "Minecraft",
                 java.time.Instant.now(), 42);
     }
 

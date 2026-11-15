@@ -190,7 +190,7 @@ public final class LiveCommand implements ITwitchCommand {
         live.messages().send(sender, "live.list.head", "count", String.valueOf(streaming.size()));
         for (Creator creator : streaming) {
             live.messages().sendPlain(sender, "live.list.line", "name", creator.name(),
-                    "where", creator.link() == null ? "—" : creator.link().shown(),
+                    "where", creator.link() == null ? "none" : creator.link().shown(),
                     "lasted", StreamParser.spoken(lasted(creator, now)));
         }
     }

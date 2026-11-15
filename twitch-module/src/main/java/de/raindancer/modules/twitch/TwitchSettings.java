@@ -39,7 +39,7 @@ public record TwitchSettings(
         int pollSeconds,
 
         @In("twitch") @Title("Over after this many looks") @Range(min = 1, max = 10)
-        @Describe("How many looks in a row must find the channel offline before the end is announced — a stream "
+        @Describe("How many looks in a row must find the channel offline before the end is announced. A stream "
                 + "that drops for a minute and comes back is not over.")
         @Key("end-after-looks")
         int endAfterLooks,

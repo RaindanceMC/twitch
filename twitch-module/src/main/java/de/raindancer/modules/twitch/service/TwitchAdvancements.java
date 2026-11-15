@@ -66,7 +66,7 @@ public final class TwitchAdvancements {
                 "Still be online when the stream ends", AdvancementFrame.TASK, 1);
         child(ViewerTracker.CAUGHT_ON_STREAM, "root", Material.SPYGLASS, "Caught on Stream",
                 "Spend ten minutes near the streamer while live", AdvancementFrame.GOAL, 1);
-        child(ViewerTracker.CLIP_THAT, ViewerTracker.CAUGHT_ON_STREAM, Material.SKELETON_SKULL, "Clip That!",
+        child(ViewerTracker.CLIP_THAT, ViewerTracker.CAUGHT_ON_STREAM, Material.SKELETON_SKULL, "Clip That",
                 "Die near the streamer while live", AdvancementFrame.TASK, 1);
     }
 
