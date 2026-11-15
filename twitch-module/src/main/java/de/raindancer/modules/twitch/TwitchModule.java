@@ -69,7 +69,6 @@ public final class TwitchModule implements FlexModule {
         settings = context.settings(TwitchSettings.class, TwitchSettings.DEFAULTS);
         context.core().messages().defineFrom(TwitchModule.class.getResourceAsStream("messages.yml"),
                 context.chat().brand()::chatPrefix);
-        context.core().messages().seriousFrom(TwitchModule.class.getResourceAsStream("messages-serious.yml"));
         PermissionNodes.register(context.plugin().getServer());
 
         announcer = new Announcer(context.plugin(), context.plugin().getServer(), log, context.core().messages(),
