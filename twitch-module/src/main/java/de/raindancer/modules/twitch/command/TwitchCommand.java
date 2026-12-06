@@ -65,6 +65,16 @@ public final class TwitchCommand implements ITwitchCommand {
             }
             case "login" -> login(live, sender, args);
             case "logout" -> logout(live, sender);
+            case "rewards", "hushkey" -> {
+                var rewards = de.raindancer.modules.twitch.TwitchCommands.rewards();
+                if (rewards == null) {
+                    live.messages().send(sender, "twitch.usage");
+                } else if (first.equals("rewards")) {
+                    de.raindancer.modules.twitch.rewards.RewardsCommand.rewards(live.messages(), rewards, sender, args);
+                } else {
+                    de.raindancer.modules.twitch.rewards.RewardsCommand.hushKey(live.messages(), rewards, sender, args);
+                }
+            }
             default -> live.messages().send(sender, "twitch.usage");
         }
     }
@@ -126,7 +136,12 @@ public final class TwitchCommand implements ITwitchCommand {
         }
         String last = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length <= 1) {
-            return List.of("status", "test", "reload", "login", "logout").stream().filter(option -> option.startsWith(last)).toList();
+            return List.of("status", "test", "reload", "login", "logout", "rewards", "hushkey").stream().filter(option -> option.startsWith(last)).toList();
+        }
+        var rewards = de.raindancer.modules.twitch.TwitchCommands.rewards();
+        if (args.length >= 2 && args[0].equalsIgnoreCase("rewards") && rewards != null) {
+            return de.raindancer.modules.twitch.rewards.RewardsCommand.suggest(rewards, args).stream()
+                    .filter(option -> option.toLowerCase(Locale.ROOT).startsWith(last)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("test")) {
             return List.of("live", "ended").stream().filter(option -> option.startsWith(last)).toList();
@@ -139,6 +154,6 @@ public final class TwitchCommand implements ITwitchCommand {
 
     @Override
     public String describe() {
-        return "the Twitch watch: its status, test announcements, reading the login again";
+        return "the Twitch watch: its status, test announcements, reading the login again, channel point rewards";
     }
 }

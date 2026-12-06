@@ -17,7 +17,7 @@ public final class TwitchCommands {
     public static List<ModuleCommand> declared() {
         return List.of(ModuleCommand.of("twitch", "The Twitch live announcements: status and tests",
                         new TwitchCommand(TwitchCommands::require))
-                .taking("status | test live|ended [all] | reload | login <client-id> <client-secret> | logout"),
+                .taking("status | test live|ended [all] | reload | login <client-id> <client-secret> | logout | rewards [on|off|test <id>|reload] | hushkey <key>|clear"),
                 ModuleCommand.of("live", "Live mode for creators: the pulsing dot, by hand or from a linked channel",
                         new LiveCommand(TwitchCommands::requireLive))
                         .taking("[on|off|status] [player] | link [player] <channel url> | unlink [player] | list"));
@@ -37,6 +37,17 @@ public final class TwitchCommands {
         return running;
     }
 
+    private static volatile de.raindancer.modules.twitch.rewards.StreamRewards rewards;
+
+    static void readyRewards(de.raindancer.modules.twitch.rewards.StreamRewards running) {
+        rewards = running;
+    }
+
+    /** Null while the module is not running. */
+    public static de.raindancer.modules.twitch.rewards.StreamRewards rewards() {
+        return rewards;
+    }
+
     static void ready(TwitchServices live) {
         services = live;
     }
@@ -44,6 +55,7 @@ public final class TwitchCommands {
     static void stopped() {
         services = null;
         live = null;
+        rewards = null;
     }
 
     private static TwitchServices require() {

@@ -8,6 +8,10 @@ import de.raindancer.modules.api.FlexModule;
 import de.raindancer.modules.api.ModuleCommand;
 import de.raindancer.modules.api.ModuleContext;
 import de.raindancer.modules.api.ModuleInfo;
+import de.raindancer.core.content.actions.ActionRunner;
+import de.raindancer.modules.twitch.rewards.RewardSettings;
+import de.raindancer.modules.twitch.rewards.RewardWatchers;
+import de.raindancer.modules.twitch.rewards.StreamRewards;
 import de.raindancer.modules.twitch.rules.LiveTrackerRule;
 import de.raindancer.modules.twitch.command.LiveCommand;
 import de.raindancer.modules.twitch.service.Announcer;
@@ -36,9 +40,9 @@ import java.util.List;
  */
 public final class TwitchModule implements FlexModule {
 
-    private static final ModuleInfo INFO = ModuleInfo.of("twitch", "Twitch", "0.7.0")
+    private static final ModuleInfo INFO = ModuleInfo.of("twitch", "Twitch", "0.8.0")
             .describedAs("A chat announcement on every server when the channel goes live and when it ends, advancements for "
-                    + "watching, and a live mode for creators.")
+                    + "watching, a live mode for creators, and channel point rewards that act on the streamer in the game.")
             .by("Raindancer118");
 
     private LogChannel log;
@@ -110,6 +114,7 @@ public final class TwitchModule implements FlexModule {
                 this::reloadLogin, logins);
         TwitchCommands.ready(services);
         startCreators();
+        startRewards();
         logins.ensureTemplate();
         reloadLogin();
         roleTimer = Scheduling.asyncTimer(context.plugin(), 1, 5, task -> {
@@ -135,6 +140,19 @@ public final class TwitchModule implements FlexModule {
         if (creatorRole != null) {
             creatorRole.refresh();
         }
+    }
+
+    /** Channel point rewards: rewards.yml is a network document and read again on every change, no restart needed. */
+    private void startRewards() {
+        var rewardSettings = context.settings(RewardSettings.class, RewardSettings.DEFAULTS);
+        YamlStore rewardDocument = YamlStore.network(context.dataFolder().resolve("rewards.yml"));
+        StreamRewards rewards = new StreamRewards(context.plugin(), context.plugin().getServer(), log, rewardSettings::current,
+                rewardDocument, context.core().secrets(), new ActionRunner(context.plugin(), log));
+        rewards.start();
+        context.closeWith(rewards::stop);
+        context.closeWith(rewardDocument.onChange(() -> Scheduling.async(context.plugin(), rewards::reload)));
+        context.listener(new RewardWatchers(rewards, rewardSettings::current));
+        TwitchCommands.readyRewards(rewards);
     }
 
     /** Live mode: every server draws the dots and says who went live; one server looks at the linked channels. */
