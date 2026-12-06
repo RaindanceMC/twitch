@@ -19,12 +19,12 @@ public record RewardSettings(
         @Describe("Whether viewers can act on the streamer in the game with channel points. The rewards show on Twitch "
                 + "only while the channel is live and the streamer plays on this server, and are paused otherwise. "
                 + "The rewards are in rewards.yml; the Hush stream tool key is set with /twitch hushkey from the console.")
-        @Key("enabled")
+        @Key("rewards-enabled")
         boolean enabled,
 
         @In("rewards") @Title("The streamer's Minecraft name")
         @Describe("Who the rewards act on. Empty, none are offered.")
-        @Key("player")
+        @Key("rewards-player")
         String player) {
 
     public static final RewardSettings DEFAULTS = new RewardSettings(false, "");

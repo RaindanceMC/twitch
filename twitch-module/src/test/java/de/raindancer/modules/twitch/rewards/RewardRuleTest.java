@@ -47,6 +47,14 @@ class RewardRuleTest {
     }
 
     @Test
+    @DisplayName("both settings of the module share config.yml, so no key may appear in both")
+    void keysDoNotCollide() {
+        java.util.function.Function<Class<?>, java.util.List<String>> keys = type -> java.util.Arrays.stream(type.getRecordComponents())
+                .map(c -> c.getAnnotation(de.raindancer.core.data.settings.Key.class).value()).toList();
+        assertThat(keys.apply(RewardSettings.class)).doesNotContainAnyElementsOf(keys.apply(de.raindancer.modules.twitch.TwitchSettings.class));
+    }
+
+    @Test
     @DisplayName("the shipped rewards.yml reads without a single problem")
     void shippedTemplate() throws InvalidConfigurationException {
         RewardBook shipped = book(RewardBook.TEMPLATE);
