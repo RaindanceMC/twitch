@@ -23,11 +23,10 @@ public final class RewardsCommand {
             case "on", "off" -> {
                 if (id.isEmpty() || rewards.status().book().byId(id).isEmpty()) {
                     messages.send(sender, "twitch.rewards.unknown", "id", id);
-                } else if (!rewards.setEnabled(id, what.equals("on"))) {
-                    messages.send(sender, "twitch.rewards.failed");
-                } else {
-                    messages.send(sender, "twitch.rewards.switched", "id", id, "state", what);
+                    return;
                 }
+                rewards.async(() -> messages.send(sender, rewards.setEnabled(id, what.equals("on"))
+                        ? "twitch.rewards.switched" : "twitch.rewards.failed", "id", id, "state", what));
             }
             case "test" -> {
                 if (!(sender instanceof Player player)) {
@@ -38,10 +37,10 @@ public final class RewardsCommand {
                     messages.send(sender, "twitch.rewards.tested", "id", id);
                 }
             }
-            case "reload" -> {
+            case "reload" -> rewards.async(() -> {
                 rewards.reload();
                 messages.send(sender, "twitch.rewards.reloaded");
-            }
+            });
             default -> messages.send(sender, "twitch.rewards.usage");
         }
     }
@@ -65,11 +64,11 @@ public final class RewardsCommand {
         if (!(sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender)) {
             messages.send(sender, "twitch.hushkey.console-only");
         } else if (args.length == 2 && args[1].equalsIgnoreCase("clear")) {
-            messages.send(sender, rewards.clearKey() ? "twitch.hushkey.cleared" : "twitch.rewards.failed");
+            rewards.async(() -> messages.send(sender, rewards.clearKey() ? "twitch.hushkey.cleared" : "twitch.rewards.failed"));
         } else if (args.length != 2 || !HushTool.looksLikeKey(args[1])) {
             messages.send(sender, "twitch.hushkey.invalid");
         } else {
-            messages.send(sender, rewards.setKey(args[1]) ? "twitch.hushkey.stored" : "twitch.rewards.failed");
+            rewards.async(() -> messages.send(sender, rewards.setKey(args[1]) ? "twitch.hushkey.stored" : "twitch.rewards.failed"));
         }
     }
 

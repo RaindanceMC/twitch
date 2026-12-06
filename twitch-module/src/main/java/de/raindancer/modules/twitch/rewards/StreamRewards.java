@@ -43,6 +43,8 @@ public final class StreamRewards {
     private volatile boolean feedUp;
     private volatile String feedError = "";
     private volatile boolean running;
+    /** The tool key, read off the server's threads: the secret store is a database. */
+    private volatile String key = "";
     private volatile Thread feed;
     private ScheduledTask timer;
     /** What this server last put on Twitch, by title, so only changes are sent. */
@@ -61,8 +63,11 @@ public final class StreamRewards {
 
     public void start() {
         running = true;
-        document.writeTextIfAbsent(RewardBook.TEMPLATE);
-        reload();
+        Scheduling.async(plugin, () -> {
+            readKey();
+            document.writeTextIfAbsent(RewardBook.TEMPLATE);
+            reload();
+        });
         timer = Scheduling.asyncTimer(plugin, 5, CHECK_SECONDS, task -> check());
         feed = Thread.ofVirtual().name("rainstwitch-hush-feed").start(this::feedLoop);
     }
@@ -122,7 +127,17 @@ public final class StreamRewards {
         Scheduling.asyncLater(plugin, 1, TimeUnit.SECONDS, this::sync);
     }
 
+    private void readKey() {
+        key = secrets.text(SECRET).orElse("");
+    }
+
+    /** For commands: database work off the server's threads. */
+    public void async(Runnable task) {
+        Scheduling.async(plugin, task);
+    }
+
     private void check() {
+        readKey();
         var hush = tool();
         if (hush.isEmpty() || !settings.get().enabled()) {
             live = false;
@@ -255,11 +270,16 @@ public final class StreamRewards {
     }
 
     private java.util.Optional<HushTool> tool() {
-        return secrets.text(SECRET).filter(HushTool::looksLikeKey).map(key -> new HushTool(key, http));
+        String using = key;
+        return HushTool.looksLikeKey(using) ? java.util.Optional.of(new HushTool(using, http)) : java.util.Optional.empty();
     }
 
     public boolean setKey(String key) {
         boolean stored = secrets.putText(SECRET, key.strip());
+        if (stored) {
+            this.key = key.strip();
+            sync();
+        }
         if (stored && feed != null) {
             feed.interrupt();
             feed = Thread.ofVirtual().name("rainstwitch-hush-feed").start(this::feedLoop);
@@ -268,7 +288,11 @@ public final class StreamRewards {
     }
 
     public boolean clearKey() {
-        return secrets.remove(SECRET);
+        boolean removed = secrets.remove(SECRET);
+        if (removed) {
+            key = "";
+        }
+        return removed;
     }
 
     public Status status() {
