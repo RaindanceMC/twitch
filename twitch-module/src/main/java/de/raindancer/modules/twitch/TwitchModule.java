@@ -40,7 +40,7 @@ import java.util.List;
  */
 public final class TwitchModule implements FlexModule {
 
-    private static final ModuleInfo INFO = ModuleInfo.of("twitch", "Twitch", "0.8.3")
+    private static final ModuleInfo INFO = ModuleInfo.of("twitch", "Twitch", "0.8.4")
             .describedAs("A chat announcement on every server when the channel goes live and when it ends, advancements for "
                     + "watching, a live mode for creators, and channel point rewards that act on the streamer in the game.")
             .by("Raindancer118");

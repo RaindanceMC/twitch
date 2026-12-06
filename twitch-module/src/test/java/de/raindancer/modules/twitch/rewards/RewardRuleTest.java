@@ -62,7 +62,7 @@ class RewardRuleTest {
         assertThat(shipped.rewards()).extracting(RewardDef::title)
                 .contains("No jump", "Inventory shuffle", "Tiny mode", "Creeper hiss", "Lights out", "Low gravity", "Yeet",
                         "Moon boots", "Freeze", "Drunk mode", "Warden jumpscare", "Fake TNT", "About face", "Tired arms",
-                        "Party time", "Blessing", "Snack", "Hands off")
+                        "Party time", "Blessing", "Snack", "Hands off", "Speed 30")
                 .doesNotContain("Speed rush");
         assertThat(shipped.rewards()).allSatisfy(r -> {
             assertThat(r.actions()).isNotEmpty();

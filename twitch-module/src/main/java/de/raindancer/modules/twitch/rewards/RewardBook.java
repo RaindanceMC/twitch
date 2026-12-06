@@ -94,18 +94,25 @@ public record RewardBook(List<RewardDef> rewards, List<String> problems) {
                 title: Yeet
                 cost: 400
                 cooldown-seconds: 300
-                prompt: "Launches {player} into the air. They float down safely."
+                prompt: "Launches {player} into the air. What goes up must come down."
                 enabled: true
                 actions:
                   - potion: levitation
                     amplifier: 9
                     seconds: 1
-                  - potion: slow_falling
-                    seconds: 8
-                  - attribute: safe_fall_distance
-                    multiply: 10
-                    seconds: 15
                   - title: "<gold>YEET"
+                    subtitle: "<gray>by <white>{viewer}"
+              speed:
+                title: Speed 30
+                cost: 400
+                cooldown-seconds: 300
+                prompt: "{player} runs at Speed 30 for 30 seconds."
+                enabled: true
+                actions:
+                  - attribute: movement_speed
+                    multiply: 7
+                    seconds: 30
+                  - title: "<yellow>Speed 30"
                     subtitle: "<gray>by <white>{viewer}"
               moon-boots:
                 title: Moon boots
