@@ -60,7 +60,10 @@ class RewardRuleTest {
         RewardBook shipped = book(RewardBook.TEMPLATE);
         assertThat(shipped.problems()).isEmpty();
         assertThat(shipped.rewards()).extracting(RewardDef::title)
-                .contains("No jump", "Inventory shuffle", "Tiny mode", "Creeper hiss", "Lights out", "Low gravity", "Speed rush");
+                .contains("No jump", "Inventory shuffle", "Tiny mode", "Creeper hiss", "Lights out", "Low gravity", "Yeet",
+                        "Moon boots", "Freeze", "Drunk mode", "Warden jumpscare", "Fake TNT", "About face", "Tired arms",
+                        "Party time", "Blessing", "Snack", "Hands off")
+                .doesNotContain("Speed rush");
         assertThat(shipped.rewards()).allSatisfy(r -> {
             assertThat(r.actions()).isNotEmpty();
             assertThat(r.title().length()).isBetween(1, 45);

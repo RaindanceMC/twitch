@@ -90,17 +90,152 @@ public record RewardBook(List<RewardDef> rewards, List<String> problems) {
                     multiply: 10
                     seconds: 30
                   - actionbar: "<gray>Low gravity for 30 seconds, by <white>{viewer}</white>."
-              speed:
-                title: Speed rush
-                cost: 200
+              yeet:
+                title: Yeet
+                cost: 400
                 cooldown-seconds: 300
-                prompt: "{player} runs much faster for 30 seconds."
+                prompt: "Launches {player} into the air. They float down safely."
                 enabled: true
                 actions:
-                  - potion: speed
-                    amplifier: 2
+                  - potion: levitation
+                    amplifier: 9
+                    seconds: 1
+                  - potion: slow_falling
+                    seconds: 8
+                  - attribute: safe_fall_distance
+                    multiply: 10
+                    seconds: 15
+                  - title: "<gold>YEET"
+                    subtitle: "<gray>by <white>{viewer}"
+              moon-boots:
+                title: Moon boots
+                cost: 300
+                cooldown-seconds: 300
+                prompt: "{player} jumps really high for 60 seconds."
+                enabled: true
+                actions:
+                  - attribute: jump_strength
+                    multiply: 2.5
+                    seconds: 60
+                  - attribute: safe_fall_distance
+                    multiply: 10
+                    seconds: 60
+                  - actionbar: "<gray>Moon boots for 60 seconds, by <white>{viewer}</white>."
+              freeze:
+                title: Freeze
+                cost: 400
+                cooldown-seconds: 600
+                prompt: "{player} cannot move for 8 seconds."
+                enabled: true
+                actions:
+                  - attribute: movement_speed
+                    multiply: 0
+                    seconds: 8
+                  - attribute: jump_strength
+                    multiply: 0
+                    seconds: 8
+                  - sound: block.glass.break
+                  - title: "<aqua>Frozen"
+                    subtitle: "<gray>by <white>{viewer}"
+              drunk:
+                title: Drunk mode
+                cost: 300
+                cooldown-seconds: 300
+                prompt: "{player}'s world wobbles for 20 seconds."
+                enabled: true
+                actions:
+                  - potion: nausea
+                    seconds: 20
+                  - potion: slowness
+                    seconds: 20
+                  - actionbar: "<gray>Wobbly for 20 seconds, by <white>{viewer}</white>."
+              jumpscare:
+                title: Warden jumpscare
+                cost: 500
+                cooldown-seconds: 600
+                prompt: "Sudden darkness and a Warden roar behind {player}. Only the sound."
+                enabled: true
+                actions:
+                  - potion: darkness
+                    seconds: 5
+                  - sound: entity.warden.roar
+                    behind: 2
+                  - sound: entity.warden.sonic_boom
+                    behind: 2
+                    volume: 0.6
+              fake-tnt:
+                title: Fake TNT
+                cost: 400
+                cooldown-seconds: 600
+                prompt: "A lit TNT hisses next to {player}. It goes boom, but breaks nothing."
+                enabled: true
+                actions:
+                  - sound: entity.tnt.primed
+                    behind: 1
+                  - command:
+                      - "execute at {player} run particle minecraft:smoke ~ ~1 ~ 0.3 0.3 0.3 0.01 20"
+                    seconds: 4
+                    undo:
+                      - "execute at {player} run playsound minecraft:entity.generic.explode hostile {player} ~ ~ ~ 1 1"
+                      - "execute at {player} run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1"
+              about-face:
+                title: About face
+                cost: 150
+                cooldown-seconds: 120
+                prompt: "Spins {player} around."
+                enabled: true
+                actions:
+                  - command: "execute as {player} at @s run tp @s ~ ~ ~ ~180 ~"
+                  - actionbar: "<gray>Turned around by <white>{viewer}</white>."
+              tired-arms:
+                title: Tired arms
+                cost: 300
+                cooldown-seconds: 300
+                prompt: "{player} mines very slowly for 30 seconds."
+                enabled: true
+                actions:
+                  - potion: mining_fatigue
+                    amplifier: 1
                     seconds: 30
-                  - actionbar: "<gray>Speed rush, by <white>{viewer}</white>."
+                  - actionbar: "<gray>Tired arms for 30 seconds, by <white>{viewer}</white>."
+              party:
+                title: Party time
+                cost: 200
+                cooldown-seconds: 120
+                prompt: "Confetti and a fanfare around {player}."
+                enabled: true
+                actions:
+                  - command: "execute at {player} run particle minecraft:totem_of_undying ~ ~1 ~ 0.6 0.8 0.6 0.4 80"
+                  - sound: ui.toast.challenge_complete
+                  - title: "<gold>Party time"
+                    subtitle: "<gray>thanks to <white>{viewer}"
+              blessing:
+                title: Blessing
+                cost: 300
+                cooldown-seconds: 300
+                prompt: "Heals {player} and gives extra hearts for a minute."
+                enabled: true
+                actions:
+                  - potion: regeneration
+                    amplifier: 1
+                    seconds: 10
+                  - potion: absorption
+                    amplifier: 1
+                    seconds: 60
+                  - sound: entity.zombie_villager.cure
+                    volume: 0.5
+                  - actionbar: "<gray>Blessed by <white>{viewer}</white>."
+              snack:
+                title: Snack
+                cost: 150
+                cooldown-seconds: 300
+                prompt: "Fills {player}'s hunger bar."
+                enabled: true
+                actions:
+                  - potion: saturation
+                    seconds: 1
+                  - sound: entity.player.burp
+                  - actionbar: "<gray>Snack from <white>{viewer}</white>."
               adventure:
                 title: Hands off
                 cost: 800
